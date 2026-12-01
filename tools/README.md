@@ -19,10 +19,11 @@ mkdir -p ../build
 | 1b 辅助 | `python3 tools/01b_aux.py ../cp ../build` | chinese-poetry | 名句表、名家表、繁简字表 |
 | 2 字调 | `python3 tools/02_tones.py . ../build` | 《广韵》（tshet-uinh） | `data/lexicon/tones.tsv`、`build/lines_tone.tsv` |
 | 3 统计 | `python3 tools/03_stats.py . ../build` | 种子表、律诗中二联 | `data/lexicon/` 下的门类分布、分位门类、字对、词对、二字词、门类矩阵 |
+| 3b 专名 | `python3 tools/03b_names.py . ../build` | 专名种子表、律诗中二联 | `data/lexicon/names.tsv` |
 | 4 网页数据 | `node tools/04_build.js . ../build` | 以上全部 | `assets/db/` |
 
 ## 其他
 
 - `node tools/jiju.js <诗句或模式> [--严] [--集唐] [--不同作者] [--查句] [--n 20]`：命令行版。
 - `JIJU_BUILD=../build node tools/eval.js [--严] [--全] [--n 300]`：回找测试。留出的诗（id 能被 50 整除）不参与第 3 步统计。
-- 改了 `data/lexicon/class_seeds.txt`（门类种子表）后，重跑第 3、4 步即可。
+- 改了 `data/lexicon/class_seeds.txt`（门类种子表）后，重跑第 3、4 步；改了 `name_seeds.txt`（专名种子表）后，重跑第 3b、4 步。

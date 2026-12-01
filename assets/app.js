@@ -123,9 +123,11 @@
   function renderAnalysis(q, input) {
     const el = $('#analysis');
     const chars = Array.from(q.s);
+    const qn = J.namesOf(q);
+    const nameAt = i => { const m = qn.find(x => i === x[0] || i === x[0] + 1); return m ? J.NAME_T[m[1]] : ''; };
     const cells = chars.map((ch, i) => {
       const cls = q.d[i] ? J.classOf(ch === '＊' ? '' : ch, i)[0] : null;
-      const pc = q.pattern ? patternLabel(i) : (cls ? cls[0] : '');
+      const pc = nameAt(i) || (q.pattern ? patternLabel(i) : (cls ? cls[0] : ''));
       return `<div class="cell"><span class="ch">${esc(ch)}</span><span class="tn t-${q.t[i]}">${J.TONE_CH[q.t[i]]}</span><span class="cl">${esc(pc)}</span></div>`;
     }).join('');
     function patternLabel(i) { const sl = J.parsePattern(input).slots[i] || {}; return sl.cls ? (sl.cls.length > 3 ? '名' : sl.cls.join('/')) : ''; }
@@ -134,8 +136,12 @@
     let src = '';
     if (q.fromCorpus) src = `<p class="src">出处：${sourceLine(q)}</p>`;
     else if (!q.pattern) src = '<p class="src muted">语料中未找到此句，按字推定平仄（◎为两读未定）。</p>';
+    const extra = [];
+    if (qn.length) extra.push('专名：' + qn.map(([p, t]) => (q.pattern ? '第' + '一二三四五六七'[p] + '、' + '一二三四五六七'[p + 1] + '字' : q.s.slice(p, p + 2)) + '（' + J.NAME_T[t] + '）').join('、') + '，对句同位也须是专名');
+    if (q.rep) extra.push('句中重字：' + J.repText(q.s, q.rep) + '，对句须在同样位置重字');
     el.innerHTML = `<div class="cells">${cells}</div>
-      <p class="facts"><span>${esc(role)}</span><span>律型：${types.length ? types.join('／') : '非律句'}</span><span>三字尾：${J.TAIL[q.tail || 0]}</span></p>${src}`;
+      <p class="facts"><span>${esc(role)}</span><span>律型：${types.length ? types.join('／') : '非律句'}</span><span>三字尾：${J.TAIL[q.tail || 0]}</span></p>
+      ${extra.map(x => `<p class="facts rule">${esc(x)}</p>`).join('')}${src}`;
     el.hidden = false;
   }
   function renderResults(q, res) {
@@ -156,13 +162,16 @@
       const qa = Array.from(q.s), ca = Array.from(r.s);
       const cols = qa.map((ch, i) => {
         const p = res.per[i] || {};
-        const qc = ch !== '＊' ? (J.classOf(ch, i)[0] || [''])[0] : '';
-        const cc = (J.classOf(ca[i], i)[0] || [''])[0];
+        const qName = J.namesOf(q).find(x => i === x[0] || i === x[0] + 1);
+        const qc = qName ? J.NAME_T[qName[1]] : (ch !== '＊' ? (J.classOf(ch, i)[0] || [''])[0] : '');
+        const cc = p.nameT ? J.NAME_T[p.nameT] : (J.classOf(ca[i], i)[0] || [''])[0];
         return `<td><div class="pc">${esc(ch)}</div><div class="pt t-${q.t[i]}">${J.TONE_CH[q.t[i]]}</div><div class="pk">${esc(qc)}</div>
           <div class="lab l-${p.lab}">${esc(p.lab || '')}</div>
           <div class="pk">${esc(cc)}</div><div class="pt t-${r.t[i]}">${J.TONE_CH[r.t[i]]}</div><div class="pc">${esc(ca[i])}</div></td>`;
       }).join('');
       const notes = [];
+      if (res.names && res.names.length) notes.push('专名相对：' + res.names.join('、'));
+      if (q.rep && q.rep === r.rep) notes.push('句中重字相应：' + J.repText(q.s, q.rep) + ' ↔ ' + J.repText(r.s, r.rep));
       if (res.words && res.words.length) notes.push('古人常对：' + res.words.join('、'));
       notes.push(...res.notes);
       detail = `<details class="per"><summary>逐位对照</summary><table><tr>${cols}</tr></table>${notes.length ? `<p class="notes">${esc(notes.join('；'))}</p>` : ''}</details>`;

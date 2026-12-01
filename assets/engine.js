@@ -50,9 +50,11 @@
       wmarg.set(line.slice(0, 2), (wmarg.get(line.slice(0, 2)) || 0) + n);
       wmarg.set(line.slice(2, 4), (wmarg.get(line.slice(2, 4)) || 0) + n); wtotal += 2 * n;
     }
+    const names = new Map();
+    for (const line of (lex.names || '').split('\n')) { if (line) names.set(line.slice(0, 2), line.slice(3)); }
     const t2s = new Map();
     for (const line of (lex.t2s || '').split('\n')) { if (line) t2s.set(line[0], line[1]); }
-    L = { K, classes: lex.classes, ci, grp, M: lex.M, chars, posd, pairs, words, wpairs, wmarg, wtotal, t2s, total: lex.total, GROUP };
+    L = { K, classes: lex.classes, ci, grp, M: lex.M, chars, posd, pairs, words, wpairs, wmarg, wtotal, names, t2s, total: lex.total, GROUP };
     L.fnIdx = ['否定', '副词', '介连'].map(c => ci[c]);
     return J;
   };
@@ -138,6 +140,27 @@
     const r = []; for (let i = 0; i < 7; i++) for (let j = i + 2; j < 7; j++) if (s[i] === s[j]) r.push(i + '-' + j);
     return r.join(',');
   }
+
+  /** 专名：返回 [[起始位, 类别], …]，类别为 人/地/物 */
+  const NAME_T = { 人: '人名', 地: '地名', 物: '物名', '*': '专名' };
+  J.NAME_T = NAME_T;
+  J.nameSpans = function (s) {
+    const out = [];
+    for (const p of [0, 2, 4, 5]) {
+      const t = L.names.get(s.slice(p, p + 2));
+      if (!t) continue;
+      if (p === 5 && out.length && out[out.length - 1][0] === 4) continue;
+      out.push([p, t]);
+    }
+    return out;
+  };
+  const namesOf = x => (x._names || (x._names = (x.pattern ? x.names || [] : J.nameSpans(x.s))));
+  J.namesOf = namesOf;
+  J.repText = function (s, rep) {
+    if (!rep) return '';
+    const NUM = '一二三四五六七';
+    return rep.split(',').map(pr => { const [i, j] = pr.split('-').map(Number); return `${s[i]}（第${NUM[i]}、${NUM[j]}字）`; }).join('；');
+  };
 
   /** 分析一句（语料外的句子，或语料记录） */
   J.analyze = function (simp, tones) {
@@ -254,7 +277,8 @@
         }
       }
     }
-    if (q.rep !== undefined && q.rep !== c.rep) { if (strict && q.rep) return null; pen += 6; notes.push('句中重字不对应'); }
+    // 句中重字：一句有重字，另一句须在同样位置重字（两向都要求）
+    if (q.rep !== undefined && q.rep !== c.rep) return null;
     // 结构（三字尾放到逐位相容之后判断）
     let st = 0;
     if (q.head !== undefined && q.head !== null) st += (q.head === c.head) ? 2 : -4;
@@ -291,6 +315,27 @@
         }
       }
     }
+    // 专名对专名：人名、地名、专有物名互对；同类为工，异类为邻
+    let nb = 0; const nameHit = [];
+    const qn = namesOf(q), cn = namesOf(c);
+    const relabel = (i, lab, t) => { cnt[per[i].lab]--; per[i] = Object.assign({}, per[i], { lab, nameT: t }); cnt[lab]++; };
+    for (const [p, t] of qn) {
+      const m = cn.find(x => x[0] === p);
+      if (m) {
+        const same = t === '*' || m[1] === t;
+        nb += same ? 10 : 6;
+        for (const i of [p, p + 1]) relabel(i, same ? '工' : (per[i].lab === '工' ? '工' : '邻'), m[1]);
+        nameHit.push((qs && qs[p] !== '＊' ? qs.slice(p, p + 2) : NAME_T[t]) + '—' + cs.slice(p, p + 2));
+      } else {
+        if (strict) return null;
+        pen += 8; notes.push('“' + (qs && qs[p] !== '＊' ? qs.slice(p, p + 2) : NAME_T[t]) + '”未对专名');
+      }
+    }
+    for (const [p] of cn) {
+      if (qn.some(x => x[0] === p)) continue;
+      if (strict && !q.pattern) return null;
+      pen += 5; notes.push('“' + cs.slice(p, p + 2) + '”为专名，' + (q.pattern ? '模式此处未要求' : '出句此处不是专名'));
+    }
     if (cnt.失 > (strict ? 1 : 2)) return null;
     if (strict && cnt.宽 > 3) return null;
     // 三字尾：节奏相同加分；不同但三字逐位都工、邻者，视为同构
@@ -307,9 +352,9 @@
     if (lawPair && plain && [0, 2, 4].every(p => q.t[p] === 'X' || c.t[p] === 'X' || q.t[p] !== c.t[p])) tone += 3;
     const fame = (c.fame || 0) * P.fame + (c.famous ? P.famous : 0);
     const labs = cnt.工 * P.lab工 - cnt.宽 * P.lab宽 - cnt.失 * P.lab失;
-    const score = 100 * sum / wsum + st + tone + fame + labs + wb - pen;
+    const score = 100 * sum / wsum + st + tone + fame + labs + wb + nb - pen;
     const grade = (cnt.失 === 0 && cnt.宽 === 0 && cnt.工 >= 4) ? '工对' : (cnt.失 === 0 && cnt.宽 <= 1) ? '邻对' : '宽对';
-    return { score, grade, cnt, per, lawPair, notes, words: wpairsHit };
+    return { score, grade, cnt, per, lawPair, notes, words: wpairsHit, names: nameHit };
   };
 
   // ---------- 模式
@@ -322,6 +367,7 @@
   };
   ALIAS.实 = ALIAS.名.concat(['方位', '数目', '颜色', '代词']);
   const TONE_TOK = { 平: 'P', 仄: 'Z', 中: 'X' };
+  const NAME_TOK = { 人名: '人', 地名: '地', 物名: '物', 专名: '*' };
   function classDist(names) {
     const d = new Float32Array(L.K); names.forEach(n => { d[L.ci[n]] = 1 / names.length; }); return d;
   }
@@ -338,6 +384,7 @@
       if (c === '／' || c === '/') { toks.push({ stack: 1 }); continue; }
       const two = c + (a[i + 1] || '');
       const four = a.slice(i, i + 4).join('');
+      if (NAME_TOK[two]) { toks.push({ name: NAME_TOK[two] }); i += 1; continue; }
       if (L.ci[four] !== undefined || ALIAS[four]) { toks.push({ cls: four }); i += 3; continue; }
       if (L.ci[two] !== undefined || ALIAS[two]) { toks.push({ cls: two }); i += 1; continue; }
       if (c === '＊' || c === '*' || c === '？' || c === '?') { toks.push({ any: 1 }); continue; }
@@ -360,6 +407,7 @@
       if (t.sub) { if (cur) { const n = t.sub; cur.cls = ALIAS[n] || (L.ci[n] !== undefined ? [n] : cur.cls); } continue; }
       if (!stack || !cur) newSlot();
       stack = false;
+      if (t.name) { cur.name = t.name; cur.nameStart = true; newSlot(); cur.name = t.name; continue; }
       if (t.lit) { for (const ch of Array.from(t.lit)) { if (cur.ch) newSlot(); cur.ch = J.toSimp(ch); } }
       else if (t.tone) cur.tone = t.tone;
       else if (t.cls) cur.cls = ALIAS[t.cls] || [t.cls];
@@ -393,7 +441,9 @@
       t += tone; s += sl.ch || '＊';
       d.push(sl.cls ? classDist(sl.cls) : (sl.ch ? distAt(sl.ch, d.length) : null));
     });
-    return { s, t, types: J.types(t), tail: pat.tail, head: null, mid: null, dbl: '', rep: undefined, d, pattern: true };
+    const names = [];
+    pat.slots.forEach((sl, i) => { if (sl.nameStart) names.push([i, sl.name]); });
+    return { s, t, types: J.types(t), tail: pat.tail, head: null, mid: null, dbl: '', rep: undefined, d, pattern: true, names };
   };
   J.matchPattern = function (pat, r) {
     for (let i = 0; i < 7; i++) {
@@ -402,6 +452,7 @@
       if (sl.tone && sl.tone !== 'X' && r.t[i] !== 'X' && r.t[i] !== sl.tone) return false;
       if (sl.cls) { const c = cinfo(r.s[i]); if (!c || !c.d) return false; let p = 0; sl.cls.forEach(n => { p += c.d[L.ci[n]]; }); if (p < 0.3) return false; }
       if (sl.dbl && !(r.s[i] === r.s[i + 1] || r.s[i] === r.s[i - 1])) return false;
+      if (sl.nameStart && !namesOf(r).some(x => x[0] === i && (sl.name === '*' || x[1] === sl.name))) return false;
     }
     if (pat.tail && r.tail && pat.tail !== r.tail) return false;
     return true;

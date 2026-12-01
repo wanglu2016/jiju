@@ -58,8 +58,10 @@ const wordLines = read(path.join(LEX, 'words.tsv')).slice(1).map(l => l.split('\
   .filter(([w]) => bmp(w) && w.length === 2).map(([w, h]) => w + '\t' + h);
 const wpLines = read(path.join(LEX, 'word_pairs.tsv')).slice(1).map(l => l.split('\t'))
   .filter(([a, b]) => bmp(a + b) && a.length === 2 && b.length === 2).map(([a, b, n]) => (a < b ? a + b : b + a) + '\t' + n);
+const nameLines = read(path.join(LEX, 'names.tsv')).slice(1).map(l => l.split('\t'))
+  .filter(([w]) => bmp(w) && w.length === 2).map(([w, t]) => w + '\t' + t[0]);
 const t2sLines = read(path.join(build, 't2s.tsv')).map(l => l.replace('\t', '')).filter(bmp);
-const lex = { classes, M, total, posd: posd.join('\n'), chars: charLines.join('\n'), pairs: pairLines.join('\n'), words: wordLines.join('\n'), wpairs: wpLines.join('\n'), t2s: t2sLines.join('\n') };
+const lex = { classes, M, total, posd: posd.join('\n'), chars: charLines.join('\n'), pairs: pairLines.join('\n'), words: wordLines.join('\n'), wpairs: wpLines.join('\n'), names: nameLines.join('\n'), t2s: t2sLines.join('\n') };
 fs.mkdirSync(path.join(OUT, 'shard'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'meta'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'lex.js'), 'JIJU_DB.lex(' + JSON.stringify(lex) + ');\n');

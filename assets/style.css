@@ -73,6 +73,7 @@ textarea::placeholder { color: #b4a898; font-size: 18px; letter-spacing: 1px; }
 .t-Z { color: var(--cinnabar); }
 .t-X { color: var(--muted); }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; color: var(--ink-2); font-size: 15px; }
+.facts.rule { margin-top: 4px; color: var(--cinnabar); }
 .src { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
 .muted { color: var(--muted); }
 

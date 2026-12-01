@@ -43,7 +43,8 @@
       <button type="button" class="ex" data-q="神女生涯原是梦">神女生涯原是梦</button>
       <button type="button" class="ex" data-q="落花时节又逢君">落花时节又逢君</button>
       <button type="button" class="ex" data-q="无边落木萧萧下">无边落木萧萧下</button>
-      <button type="button" class="ex" data-q="商女不知亡国恨">商女不知亡国恨</button>
+      <button type="button" class="ex" data-q="独在异乡为异客">独在异乡为异客</button>
+      <button type="button" class="ex" data-q="即从巴峡穿巫峡">即从巴峡穿巫峡</button>
       <button type="button" class="ex" data-q="数＊色＊＊＊＊" data-mode="find">数＊色＊＊＊＊（查句）</button>
     </div>
     <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -57,6 +58,8 @@
     <div class="help-body">
       <p><b>求对</b>：输入一句七言（简繁皆可），系统判断它是上联（仄收）还是下联（平收），从语料中找出能与之成对的原句，并注明作者与出处。上下两句必出自不同的诗。</p>
       <p><b>宽／严</b>：宽，只要求第二、四、六字平仄相反、上仄下平；严，要求两句都是律句并构成律联、三字尾节奏相同、两句不重字。两者都按门类、词类与古人对仗统计打分排序。</p>
+      <p><b>句中重字</b>：一句里有相同的字（如“独在<u>异</u>乡为<u>异</u>客”），对句必须在同样位置也是相同的字（如“从来<u>佳</u>茗似<u>佳</u>人”）；反过来也一样。宽、严都如此。</p>
+      <p><b>专名</b>：一句里有人名、地名或专有物名（如“陶潜”“巴峡”“霓裳”），对句同一位置最好也是专名：同类为工，异类为邻；对不上专名的，宽式扣分，严式不收。专名表约一千四百个，其中九百多个是人工整理的种子，其余是从古人对仗中推出来的。</p>
       <p><b>集唐</b>：打开时只从唐诗中取句；关闭时加入宋诗、宋词（数据较大，首次加载要几秒）。</p>
       <p><b>模式</b>：可以不输整句，而输入每一位的条件。每位可写：</p>
       <table>
@@ -65,6 +68,7 @@
         <tr><td>实 活 虚</td><td>名物、谓词、虚字</td><td>实实实实虚活实</td></tr>
         <tr><td>名 动 形 数 色 方 代 副 介 助</td><td>词类与特征</td><td>数＊色＊＊＊＊</td></tr>
         <tr><td>天文 时令 地理 宫室 器物 服食 文史 草木 鸟兽 形体 人物 人事</td><td>门类</td><td>名（天文）</td></tr>
+        <tr><td>人名 地名 物名 专名</td><td>专名（各占两位）</td><td>＊＊＊＊人名＊</td></tr>
         <tr><td>「字」或直接写字</td><td>指定字</td><td>落花时节＊＊＊</td></tr>
         <tr><td>＊</td><td>任意</td><td>＊＊＊＊又逢君</td></tr>
         <tr><td>／</td><td>同一位叠写多层</td><td>名／平</td></tr>
