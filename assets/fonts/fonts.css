@@ -1,0 +1,13 @@
+/* Noto Serif SC（思源宋体），按本站用字裁剪；许可见 OFL.txt。生僻字回落到系统宋体。 */
+@font-face {
+  font-family: "Jiju Serif";
+  src: url("NotoSerifSC-Regular.subset.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jiju Serif";
+  src: url("NotoSerifSC-Bold.subset.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
