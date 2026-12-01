@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f4ec"><title>集句 · 七言集联</title><link rel="stylesheet" href="style.css"></head>
+<body><header><nav><a class="brand" href="./"><i>集</i> 集句</a><a href="https://github.com/wanglu2016/jiju/tree/main/codex">GitHub ↗</a></nav></header>
+<main><section class="intro"><p class="eyebrow">七 言 集 联</p><h1>集句</h1><p>从古人笔下，寻一句相对。</p></section>
+<form id="search"><div class="tabs" aria-label="检索方式"><button type="button" id="pair" aria-pressed="true">以句求联</button><button type="button" id="pattern" aria-pressed="false">以式求句</button></div>
+<label id="prompt" for="input">出句</label><div class="inputrow"><input id="input" value="神女生涯原是梦" autocomplete="off" spellcheck="false" required><button class="primary" type="submit">检索 <span>↗</span></button></div>
+<div class="examples" id="examples"></div>
+<div class="controls"><label>搜索范围<select id="scope"><option value="core">诗词文选本</option><option value="all">选本＋全唐诗、宋词</option></select></label><label class="paironly">此句作<select id="side"><option value="auto">自动辨上下联</option><option value="upper">上联</option><option value="lower">下联</option></select></label>
+<label class="paironly">推荐次序<select id="rank"><option value="form">对仗较工</option><option value="link">上下可接</option></select></label></div>
+<div class="checks paironly"><label><input type="checkbox" id="strict" checked>严对二四六与句脚</label><label><input type="checkbox" id="noRepeat">上下联无重字</label><label><input type="checkbox" id="otherAuthor">限定异人</label></div>
+<details class="settings"><summary>细设模式与词类</summary><div class="extra"><label>候选句必须满足<input id="hard" placeholder="例如 5=副 6-7=动宾"></label><label>优先推荐<input id="prefer" placeholder="例如 1-2=人物"></label><label class="paironly">指定出句声式<input id="override" placeholder="例如 中仄中平中中仄"></label></div><p>位置从一数到七。可用平、仄、中、上、去、入，或七个字类。多个条件用空格连接。引号锁定字面，如 6=字「无」。</p><p id="tags"></p></details></form>
+<section aria-label="检索结果"><div class="resultHead"><h2 id="resultTitle">候选对句</h2><span id="count" role="status"></span></div><div id="analysis"></div><div id="cards"></div><button id="more" hidden>查看更多</button></section>
+</main><footer>集句 · 七言集联 <a href="https://github.com/wanglu2016/jiju/tree/main/codex#语料与规则">语料与规则 ↗</a></footer>
+<script type="module" src="app.mjs"></script></body></html>
